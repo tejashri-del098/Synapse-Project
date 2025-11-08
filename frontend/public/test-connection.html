@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Synapse Connection Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+        }
+        .success { color: green; font-weight: bold; }
+        .error { color: red; font-weight: bold; }
+        .test-box {
+            border: 1px solid #ddd;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 5px;
+        }
+        button {
+            background: #6366f1;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background: #4f46e5;
+        }
+        pre {
+            background: #f5f5f5;
+            padding: 10px;
+            border-radius: 5px;
+            overflow-x: auto;
+        }
+    </style>
+</head>
+<body>
+    <h1>🔗 Synapse Connection Test</h1>
+
+    <div class="test-box">
+        <h2>Server Status</h2>
+        <p>Frontend: <span id="frontend-status">Running on http://localhost:5173</span></p>
+        <p>Backend: <span id="backend-status">Testing...</span></p>
+    </div>
+
+    <div class="test-box">
+        <h2>API Tests</h2>
+        <button onclick="testGetItems()">Test GET /get_items</button>
+        <button onclick="testGetRecent()">Test GET /get_items/recent</button>
+        <button onclick="testAddItem()">Test POST /add_item</button>
+        <div id="test-results"></div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:8000';
+
+        // Test backend connection on load
+        async function testBackend() {
+            try {
+                const response = await fetch(`${API_URL}/`);
+                const data = await response.json();
+                document.getElementById('backend-status').innerHTML =
+                    `<span class="success">✓ Connected - ${data.name} v${data.version}</span>`;
+            } catch (error) {
+                document.getElementById('backend-status').innerHTML =
+                    `<span class="error">✗ Failed - ${error.message}</span>`;
+            }
+        }
+
+        async function testGetItems() {
+            const resultsDiv = document.getElementById('test-results');
+            resultsDiv.innerHTML = '<p>Testing GET /get_items...</p>';
+
+            try {
+                const response = await fetch(`${API_URL}/get_items`);
+                const data = await response.json();
+
+                resultsDiv.innerHTML = `
+                    <p class="success">✓ Success! Found ${data.length} items</p>
+                    <pre>${JSON.stringify(data, null, 2)}</pre>
+                `;
+            } catch (error) {
+                resultsDiv.innerHTML = `<p class="error">✗ Error: ${error.message}</p>`;
+            }
+        }
+
+        async function testGetRecent() {
+            const resultsDiv = document.getElementById('test-results');
+            resultsDiv.innerHTML = '<p>Testing GET /get_items/recent...</p>';
+
+            try {
+                const response = await fetch(`${API_URL}/get_items/recent`);
+                const data = await response.json();
+
+                resultsDiv.innerHTML = `
+                    <p class="success">✓ Success! Found ${data.length} recent items</p>
+                    <pre>${JSON.stringify(data, null, 2)}</pre>
+                `;
+            } catch (error) {
+                resultsDiv.innerHTML = `<p class="error">✗ Error: ${error.message}</p>`;
+            }
+        }
+
+        async function testAddItem() {
+            const resultsDiv = document.getElementById('test-results');
+            resultsDiv.innerHTML = '<p>Testing POST /add_item...</p>';
+
+            const testItem = {
+                title: "Test Connection Item",
+                content: "This is a test item created from the connection test page to verify the API is working correctly.",
+                category: "Testing",
+                type: "Article"
+            };
+
+            try {
+                const response = await fetch(`${API_URL}/add_item`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(testItem)
+                });
+
+                const data = await response.json();
+
+                resultsDiv.innerHTML = `
+                    <p class="success">✓ Success! Item created</p>
+                    <pre>${JSON.stringify(data, null, 2)}</pre>
+                `;
+            } catch (error) {
+                resultsDiv.innerHTML = `<p class="error">✗ Error: ${error.message}</p>`;
+            }
+        }
+
+        // Test on page load
+        testBackend();
+    </script>
+</body>
+</html>

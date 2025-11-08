@@ -1,0 +1,22 @@
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+python-dotenv==1.0.1
+pydantic==2.10.4
+python-multipart==0.0.9  # Required for file uploads
+APScheduler==3.10.4  # Required for email notifications scheduler
+
+# Optional AI dependencies - Uncomment the one you want to use
+# Install with: pip install -r requirements.txt
+
+# OpenAI (GPT-3.5, GPT-4)
+# openai==1.54.5
+
+# Anthropic (Claude)
+# anthropic==0.39.0
+
+# Hugging Face
+# transformers==4.46.3
+# torch==2.5.1
+
+# For local embeddings
+# sentence-transformers==3.3.1
